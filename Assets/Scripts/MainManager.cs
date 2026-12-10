@@ -12,6 +12,7 @@ public class MainManager : MonoBehaviour
     public Rigidbody Ball;
 
     public Text ScoreText;
+    public Text BestScoreText;    
     public GameObject GameOverText;
 
     private bool m_Started = false;
@@ -57,6 +58,9 @@ public class MainManager : MonoBehaviour
                 brick.onDestroyed.AddListener(AddPoint);
             }
         }
+
+        UpdateScoreText();
+        UpdateBestScoreText();
     }
 
     private void Update()
@@ -86,12 +90,31 @@ public class MainManager : MonoBehaviour
     void AddPoint(int point)
     {
         m_Points += point;
-        ScoreText.text = $"Score : {m_Points}";
+        UpdateScoreText();
+        
+        if (DataManager.Instance.TrySetHighScore(m_Points))
+        {
+            UpdateBestScoreText();
+        }
+    }
+
+    void UpdateScoreText()
+    {
+        ScoreText.text = $"{DataManager.Instance.PlayerName}  Score : {m_Points}";
+    }
+
+    void UpdateBestScoreText()
+    {
+        var dm = DataManager.Instance;
+        BestScoreText.text = dm.BestScore > 0
+            ? $"Best Score : {dm.BestPlayerName} : {dm.BestScore}"
+            : "Best Score : 0";
     }
 
     public void GameOver()
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        DataManager.Instance.SaveHighScore(); 
     }
 }
