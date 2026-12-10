@@ -92,15 +92,17 @@ public class MainManager : MonoBehaviour
         m_Points += point;
         UpdateScoreText();
         
-        if (DataManager.Instance.TrySetHighScore(m_Points))
+        if (m_Points > DataManager.Instance.BestScore)
         {
+            DataManager.Instance.BestScore = m_Points;
+            DataManager.Instance.BestPlayerName = DataManager.Instance.PlayerName;
             UpdateBestScoreText();
         }
     }
 
     void UpdateScoreText()
     {
-        ScoreText.text = $"{DataManager.Instance.PlayerName}  Score : {m_Points}";
+        ScoreText.text = $"Score : {m_Points}";
     }
 
     void UpdateBestScoreText()
